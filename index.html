@@ -533,7 +533,7 @@
     <div class="w-full max-w-sm app-card-elevated rounded-3xl p-6 text-center space-y-5 shadow-2xl">
       <div class="w-14 h-14 rounded-2xl bg-btc-500 text-zinc-950 flex items-center justify-center font-black text-3xl mx-auto shadow-lg shadow-amber-500/25">₿</div>
       <div>
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-btc-500/15 border border-btc-500/30 text-btc-500 font-mono text-[10px] font-bold mb-2">TN SATS STACK • v7.5 PRO</div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-btc-500/15 border border-btc-500/30 text-btc-500 font-mono text-[10px] font-bold mb-2">TN SATS STACK • v7.5.1 PRO</div>
         <h2 class="text-xl font-extrabold text-white tracking-tight">Como deseja acessar?</h2>
         <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">Seus dados ficam <strong>100% locais</strong> neste aparelho, sem nuvem e sem cadastro. Escolha se quer ativar senha e disfarce agora ou entrar direto.</p>
       </div>
@@ -580,11 +580,11 @@
 
     <div class="text-center space-y-2">
       <button id="pin-skip-btn" onclick="chooseEntryWithoutPin()" class="hidden text-xs text-zinc-400 hover:text-btc-500 underline">Ainda não quero senha — entrar direto →</button>
-      <div class="text-[11px] text-zinc-500">₿ TN Sats Stack • v7.5 PRO</div>
+      <div class="text-[11px] text-zinc-500">₿ TN Sats Stack • v7.5.1 PRO</div>
     </div>
   </div>
 
-  <!-- CAMADA 3: APLICATIVO PRINCIPAL (TN SATS STACK v7.5 PRO) -->
+  <!-- CAMADA 3: APLICATIVO PRINCIPAL (TN SATS STACK v7.5.1 PRO) -->
   <div id="main-app" class="hidden-force min-h-screen pb-28">
     <header class="sticky top-0 z-40 bg-[#09090B]/95 backdrop-blur-xl border-b border-zinc-800/80 safe-top-header">
       <div class="max-w-lg mx-auto px-4 pb-2 flex items-center justify-between">
@@ -1214,7 +1214,7 @@
             <span class="text-[10px] uppercase tracking-wider font-semibold text-btc-500">Ferramentas Sparrow & OPSEC</span>
             <h2 class="text-lg font-bold text-white">Cofres & Controle UTXO</h2>
           </div>
-          <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold">v7.5 PRO</span>
+          <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[10px] font-bold">v7.5.1 PRO</span>
         </div>
 
         <!-- 1. Medidor de Lote -->
@@ -1960,7 +1960,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- SCRIPT PRINCIPAL v7.5 PRO (TN SATS STACK — ZERO CDN & AUDITADO)       -->
+  <!-- SCRIPT PRINCIPAL v7.5.1 PRO (TN SATS STACK — ZERO CDN & AUDITADO)       -->
   <!-- ===================================================================== -->
   <script>
     const LEGACY_STORAGE_KEY = 'clima_stacksats_v4';
@@ -1978,6 +1978,11 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function safeIdToken(val, fallback) {
+      const cleaned = String(val || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
+      return cleaned || fallback;
     }
 
     function safeHttpUrl(url) {
@@ -2070,7 +2075,7 @@
         ? parsed.aportes
             .filter(a => a && typeof a === 'object' && Number.isFinite(Number(a.sats)) && Number(a.sats) > 0)
             .map((a, idx) => ({
-              id: String(a.id || ('imp_' + idx)).slice(0, 64),
+              id: safeIdToken(a.id, 'imp_' + idx),
               type: a.type === 'sell' ? 'sell' : 'buy',
               date: isValidIsoDate(a.date) ? a.date : getLocalTodayIso(),
               brl: Math.max(0, Number(a.brl) || 0),
@@ -2089,7 +2094,7 @@
         ? parsed.goals
             .filter(g => g && typeof g === 'object' && Number(g.targetBtc) > 0)
             .map((g, i) => ({
-              id: String(g.id || ('g_' + i)).slice(0, 40),
+              id: safeIdToken(g.id, 'g_' + i),
               title: String(g.title || `Meta ${Number(g.targetBtc)} BTC`).slice(0, 60),
               targetBtc: Number(g.targetBtc)
             }))
@@ -2099,7 +2104,7 @@
         ? parsed.customLinks
             .filter(l => l && typeof l === 'object' && safeHttpUrl(l.url))
             .map((l, i) => ({
-              id: String(l.id || ('cl_' + i)).slice(0, 40),
+              id: safeIdToken(l.id, 'cl_' + i),
               name: String(l.name || 'Link').slice(0, 80),
               url: safeHttpUrl(l.url),
               cat: ['btc', 'swaps', 'defi', 'trade', 'opsec'].includes(l.cat) ? l.cat : 'btc',
@@ -2114,7 +2119,7 @@
         ? parsed.liquidityLogs
             .filter(l => l && typeof l === 'object' && Number(l.amount) > 0)
             .map((l, i) => ({
-              id: String(l.id || ('liq_' + i)).slice(0, 40),
+              id: safeIdToken(l.id, 'liq_' + i),
               type: l.type === 'out' ? 'out' : 'in',
               date: isValidIsoDate(l.date) ? l.date : getLocalTodayIso(),
               amount: Number(l.amount),
@@ -2126,7 +2131,7 @@
         ? parsed.ppItems
             .filter(x => x && typeof x === 'object' && Number(x.brl) > 0)
             .map((x, i) => ({
-              id: String(x.id || ('pp_' + i)).slice(0, 40),
+              id: safeIdToken(x.id, 'pp_' + i),
               name: String(x.name || 'Item').slice(0, 60),
               brl: Number(x.brl)
             }))
@@ -2355,6 +2360,7 @@
       const auth = getAuthMeta();
 
       saveQueuePromise = saveQueuePromise.then(async () => {
+        if (!isUnlocked) return;
         try {
           if (decoyFlag) {
             if (keyRef && saltRef) {
@@ -4352,7 +4358,7 @@
             <thead><tr style="background:#f3f4f6;border-bottom:2px solid #9ca3af;"><th style="padding:6px 4px;">Data</th><th style="padding:6px 4px;">Tipo</th><th style="padding:6px 4px;">Valor (R$)</th><th style="padding:6px 4px;">Cotação</th><th style="padding:6px 4px;">Quantidade</th><th style="padding:6px 4px;">Origem / Etiqueta</th></tr></thead>
             <tbody>${rowsHtml || '<tr><td colspan="6" style="padding:12px;text-align:center;">Sem lançamentos neste filtro.</td></tr>'}</tbody>
           </table>
-          <div style="margin-top:16px;font-size:10px;color:#6b7280;text-align:center;">Documento gerado 100% localmente no aparelho — TN Sats Stack v7.5 PRO.</div>
+          <div style="margin-top:16px;font-size:10px;color:#6b7280;text-align:center;">Documento gerado 100% localmente no aparelho — TN Sats Stack v7.5.1 PRO.</div>
         </div>`;
 
       document.body.classList.add('printing-report');
